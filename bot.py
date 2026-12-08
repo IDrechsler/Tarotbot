@@ -285,31 +285,41 @@ async def natal_done(m: types.Message, state: FSMContext):
         await db.commit()
     await wait.delete()
     await m.answer(ans)
+
+
 @dp.callback_query(F.data.startswith("pay_"))
 async def pay_cb(cb: types.CallbackQuery):
-, item, stars = cb.data.split("")
-await cb.message.answer_invoice(
-title="Доступ к разбору Астро-Таро",
-description="Персональный разбор от нейросети",
-payload=item,
-provider_token="",
-currency="XTR",
-prices=[LabeledPrice(label="Разбор", amount=int(stars))],
-)
-await cb.answer()
+    parts = cb.data.split("_")
+    item = parts[1]
+    stars = int(parts[2])
+    await cb.message.answer_invoice(
+        title="Доступ к разбору Астро-Таро",
+        description="Персональный разбор от нейросети",
+        payload=item,
+        provider_token="",
+        currency="XTR",
+        prices=[LabeledPrice(label="Разбор", amount=stars)],
+    )
+    await cb.answer()
+
+
 @dp.pre_checkout_query()
 async def pre_chk(q: PreCheckoutQuery):
-await q.answer(ok=True)
+    await q.answer(ok=True)
+
+
 @dp.message(F.successful_payment)
 async def ok_pay(m: types.Message):
-item = m.successful_payment.invoice_payload
-async with aiosqlite.connect(DB_PATH) as db:
-await db.execute(
-"UPDATE users SET paid_item = ? WHERE user_id = ?",
-(item, m.from_user.id),
-)
-await db.commit()
-await m.answer("✅ Оплата прошла! Нажмите на выбранный раздел в меню ещё раз.")
+    item = m.successful_payment.invoice_payload
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute(
+            "UPDATE users SET paid_item = ? WHERE user_id = ?",
+            (item, m.from_user.id),
+        )
+        await db.commit()
+    await m.answer("✅ Оплата прошла! Нажмите на выбранный раздел в меню ещё раз.")
+
+
 async def main():
     await init_db()
     await dp.start_polling(bot)
