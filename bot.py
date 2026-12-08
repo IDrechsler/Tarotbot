@@ -311,8 +311,11 @@ await db.execute(
 await db.commit()
 await m.answer("✅ Оплата прошла! Нажмите на выбранный раздел в меню ещё раз.")
 async def main():
-await init_db()
-await dp.start_polling(bot)
-if name == "main":
-asyncio.run(main())
+    await init_db()
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+
 
